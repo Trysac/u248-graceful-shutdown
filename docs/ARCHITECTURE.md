@@ -15,8 +15,11 @@ caller code --> package gracefulshutdown (repository root)
 
 - **Public API**: every exported identifier of the root package. Unexported identifiers and
   `internal/` packages may change without a major version.
-- **Errors**: invalid input returns an error; exported sentinel errors (such as `ErrBlank`) let
-  callers branch with `errors.Is`. The library never panics on input, prints or exits.
+- **Errors**: package errors are `*Error` values with a stable `Code` (`invalid_hook`,
+  `duplicate_hook`, `shutting_down`, `hook_timeout`, `hook_panic`, `skipped`) and the hook name;
+  callers branch with `errors.As` and the code. `Shutdown` combines hook failures with
+  `errors.Join`, passing a hook's own error through unchanged, and `*Error` unwraps to its cause.
+  The library never prints or exits; it panics only when `HTTPServerHook` receives a nil server.
 - **Side effects**: none. If a feature needs I/O, accept an interface (`io.Reader` or a small
   custom one) instead of opening resources, and record the choice in an ADR.
 
